@@ -1,0 +1,57 @@
+{
+  "name": "opisina",
+  "version": "0.1.0",
+  "description": "A live 3D office for your Claude Code sessions",
+  "type": "module",
+  "bin": {
+    "opisina": "bin/opisina.mjs"
+  },
+  "files": [
+    "bin",
+    "server",
+    "!server/*.test.mjs",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test",
+    "start": "node bin/opisina.mjs",
+    "demo": "node bin/opisina.mjs --demo"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "agents",
+    "3d",
+    "office",
+    "threejs",
+    "react-three-fiber",
+    "visualizer"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/riecodes/opisina.git"
+  },
+  "homepage": "https://github.com/riecodes/opisina#readme",
+  "bugs": "https://github.com/riecodes/opisina/issues",
+  "devDependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

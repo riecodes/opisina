@@ -1,0 +1,301 @@
+/* Colors mirror src/theme.ts. The *-ink shades are the same hues, dark enough for small text. */
+:root {
+  --paper: #f3ecdf;
+  --card: #fffaf1;
+  --ink: #2b2622;
+  --muted: #6f655b;
+  --line: rgb(43 38 34 / 0.14);
+  --busy: #2f9e6e;
+  --busy-ink: #1c6b49;
+  --idle: #8a94a6;
+  --idle-ink: #535d6e;
+  --waiting: #e8552d;
+  --waiting-ink: #ad3a17;
+  --gap: 16px;
+  font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  isolation: isolate; /* keeps the scene's name labels under the panel and the roster */
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tag {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--muted);
+}
+
+.dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--idle);
+}
+[data-state='busy'] > .dot {
+  background: var(--busy);
+}
+[data-state='waiting'] > .dot {
+  background: var(--waiting);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Top left: name and head count */
+.hud {
+  position: fixed;
+  top: var(--gap);
+  left: var(--gap);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  max-width: calc(100% - 2 * var(--gap));
+  pointer-events: none;
+}
+.hud h1 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.hud p {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.hud strong {
+  color: var(--waiting-ink);
+}
+
+.empty {
+  position: fixed;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  width: min(360px, calc(100% - 2 * var(--gap)));
+  box-sizing: border-box;
+  padding: 18px 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: center;
+}
+.empty h2 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.empty p {
+  color: var(--muted);
+}
+code,
+.mono {
+  font: 13px/1.4 ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+}
+code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgb(43 38 34 / 0.07);
+  color: var(--ink);
+}
+
+/* Bottom: one chip per session */
+.roster {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: var(--gap);
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: none;
+}
+.chip {
+  pointer-events: auto;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  cursor: pointer;
+}
+.chip:hover {
+  border-color: rgb(43 38 34 / 0.4);
+}
+.chip[data-state='waiting'] {
+  border-color: var(--waiting);
+  color: var(--waiting-ink);
+  font-weight: 600;
+}
+.chip[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--card);
+}
+
+/* Right: details of the selected session */
+.panel {
+  position: fixed;
+  top: var(--gap);
+  right: var(--gap);
+  bottom: var(--gap);
+  width: 340px;
+  box-sizing: border-box;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgb(43 38 34 / 0.12);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    animation: panel-in 0.18s ease-out;
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+  }
+}
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 32px;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.panel .title {
+  margin-top: 2px;
+  color: var(--muted);
+}
+.close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.close:hover {
+  color: var(--ink);
+  background: rgb(43 38 34 / 0.07);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  padding: 4px 12px 4px 10px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--idle-ink);
+  background: color-mix(in srgb, var(--idle) 16%, var(--card));
+}
+.pill[data-state='busy'] {
+  color: var(--busy-ink);
+  background: color-mix(in srgb, var(--busy) 14%, var(--card));
+}
+.pill[data-state='waiting'] {
+  color: var(--waiting-ink);
+  background: color-mix(in srgb, var(--waiting) 14%, var(--card));
+}
+.panel dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.panel dt {
+  color: var(--muted);
+}
+.panel dd {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.panel h3 {
+  margin-top: 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.quote {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.quote.reply {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgb(43 38 34 / 0.05);
+}
+
+/* Phones and narrow windows: the panel becomes a sheet above the roster. */
+@media (max-width: 720px) {
+  .panel {
+    top: auto;
+    left: var(--gap);
+    right: var(--gap);
+    bottom: 64px;
+    width: auto;
+    max-height: 55%;
+  }
+}
