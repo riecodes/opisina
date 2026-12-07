@@ -50,9 +50,12 @@ npx github:riecodes/opisina --demo
 - **The browser tab counts** the sessions that need you, like `(2) opisina`, so you can keep it in a
   background tab.
 - **Desks stay put.** A session keeps its desk while others open and close.
+- **The office is never empty.** Staff keep the free desks warm: people with no name tag, leaning back or
+  sipping coffee. They are not sessions, so they are not counted and have no panel, and a new session
+  takes its desk from one of them. `--staff 0` sends them home.
 - **The manager's office** is for your orchestrator, if you run one (see below).
 
-![The whole office](docs/office.png)
+![Two sessions and the orchestrator, with unnamed staff at the other six desks](docs/office.png)
 
 ## Options
 
@@ -62,6 +65,7 @@ opisina [options]
   --demo           made-up sessions instead of your own
   --port <n>       port to serve on (default 4310, or a free one if it is taken)
   --orch <name>    the session with this name sits in the manager's office
+  --staff <n>      idle staff at the free desks, at most n (default 8, 0 for none)
   --no-open        do not open the browser
   -v, --version
   -h, --help

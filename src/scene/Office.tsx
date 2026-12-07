@@ -11,6 +11,8 @@ import { ORCH_DESK, ROOM, assignSlots, deskCount, deskXZ, roomFront } from './la
 
 export interface OfficeProps {
   sessions: Session[];
+  /** Free desks are taken by idle staff, at most this many. */
+  staff: number;
   selectedId: string | null;
   /** Called with a session id when its desk is clicked, or null when the floor is clicked. */
   onSelect: (id: string | null) => void;
@@ -113,7 +115,7 @@ function Driver({ sessions, selectedId }: { sessions: Session[]; selectedId: str
   return null;
 }
 
-export default function Office({ sessions, selectedId, onSelect }: OfficeProps) {
+export default function Office({ sessions, staff, selectedId, onSelect }: OfficeProps) {
   // Slots are kept across renders so a session keeps its desk while others come and go.
   const slots = useRef(new Map<string, number>());
   const labels = useRef<HTMLDivElement>(null);
@@ -123,6 +125,10 @@ export default function Office({ sessions, selectedId, onSelect }: OfficeProps) 
   const desks = deskCount(slots.current);
   const seats: (Session | null)[] = Array.from({ length: desks }, () => null);
   for (const s of workers) seats[slots.current.get(s.id)!] = s;
+  // Staff sit at the free desks, lowest first. A new session takes the lowest free slot too,
+  // so it takes its desk from a staff member.
+  let free = staff;
+  const staffed = seats.map((s) => !s && free-- > 0);
   const orch = sessions.find((s) => s.orch) ?? null;
   const front = roomFront(desks);
 
@@ -147,7 +153,7 @@ export default function Office({ sessions, selectedId, onSelect }: OfficeProps) 
           {seats.map((s, i) => {
             const [x, z] = deskXZ(i);
             return (
-              <Desk key={i} position={[x, 0, z]} session={s} selected={s?.id === selectedId} onSelect={onSelect} labels={labels} />
+              <Desk key={i} position={[x, 0, z]} session={s} staff={staffed[i] ? `staff-${i}` : undefined} selected={s?.id === selectedId} onSelect={onSelect} labels={labels} />
             );
           })}
           <Desk position={ORCH_DESK} big session={orch} selected={orch?.id === selectedId} onSelect={onSelect} labels={labels} />

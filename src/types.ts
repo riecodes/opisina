@@ -29,5 +29,7 @@ export interface Session {
 /** One `data:` message on the /events stream: the whole office, every time it changes. */
 export interface Snapshot {
   demo: boolean;
+  /** Free desks are taken by idle staff, people with no session, at most this many. 0 for none. */
+  staff: number;
   sessions: Session[];
 }

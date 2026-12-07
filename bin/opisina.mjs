@@ -18,6 +18,7 @@ Options:
   --demo          show made-up sessions instead of your own
   --port <n>      port to listen on (default 4310, or any free port if it is taken)
   --orch <name>   the session that is the orchestrator
+  --staff <n>     idle staff at the free desks, at most n (default 8, 0 for none)
   --no-open       do not open the browser
   -h, --help      show this help
   -v, --version   show the version`;
@@ -36,6 +37,7 @@ try {
       port: { type: 'string' },
       'no-open': { type: 'boolean' },
       orch: { type: 'string' },
+      staff: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
       version: { type: 'boolean', short: 'v' },
     },
@@ -59,6 +61,8 @@ if (values.port !== undefined) {
   if (!/^\d+$/.test(values.port) || Number(values.port) > 65535) fail(`--port must be a number from 0 to 65535, got "${values.port}"`);
   port = Number(values.port);
 }
+if (values.staff !== undefined && !/^\d{1,3}$/.test(values.staff)) fail(`--staff must be a number from 0 to 999, got "${values.staff}"`);
+const staff = values.staff === undefined ? undefined : Number(values.staff);
 
 const dist = path.join(ROOT, 'dist');
 if (!fs.existsSync(path.join(dist, 'index.html'))) {
@@ -69,7 +73,7 @@ if (!fs.existsSync(path.join(dist, 'index.html'))) {
 const demo = Boolean(values.demo);
 let server;
 try {
-  server = await startServer({ port, demo, orchName: values.orch, dist });
+  server = await startServer({ port, demo, staff, orchName: values.orch, dist });
 } catch (err) {
   console.error(`opisina: ${err.message}${port !== undefined ? '. Try another with --port.' : ''}`);
   process.exit(1);

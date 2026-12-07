@@ -39,7 +39,7 @@ test('serves the page, and refuses traversal and foreign hosts', async () => {
 });
 
 test('the events stream opens with the demo snapshot', async () => {
-  const server = await startServer({ port: 0, demo: true, dist });
+  const server = await startServer({ port: 0, demo: true, staff: 3, dist });
   const { port } = server.address();
   try {
     const first = await new Promise((resolve, reject) => {
@@ -61,6 +61,7 @@ test('the events stream opens with the demo snapshot', async () => {
     assert.ok(first.startsWith('data: '));
     const msg = JSON.parse(first.slice('data: '.length));
     assert.equal(msg.demo, true);
+    assert.equal(msg.staff, 3);
     assert.ok(msg.sessions.length > 0);
   } finally {
     await close(server);

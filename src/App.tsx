@@ -27,7 +27,7 @@ export default function App() {
   return (
     <div className="app">
       <div className="stage">
-        <Office sessions={sessions} selectedId={selected?.id ?? null} onSelect={setSelectedId} />
+        <Office sessions={sessions} staff={snapshot?.staff ?? 0} selectedId={selected?.id ?? null} onSelect={setSelectedId} />
       </div>
 
       <header className="hud">
@@ -49,7 +49,7 @@ export default function App() {
 
       {snapshot && sessions.length === 0 && (
         <div className="empty">
-          <h2>The office is empty</h2>
+          <h2>No sessions yet</h2>
           <p>Start Claude Code in a terminal and it takes a desk here.</p>
           <p>
             Want to look around first? Run <code>opisina --demo</code>.

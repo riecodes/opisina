@@ -51,8 +51,18 @@ export const LabelScale = createContext(1);
 /** Shorten long waiting text to about 28 characters. */
 const clip = (s: string) => (s.length > 28 ? s.slice(0, 28).trimEnd() + '...' : s);
 
-export default function Worker({ session, selected, labels }: { session: Session; selected: boolean; labels: React.RefObject<HTMLDivElement | null> }) {
-  const h = hashId(session.id);
+interface WorkerProps {
+  /** Picks the looks and the idle pose: a session id, or a staff seat. */
+  id: string;
+  /** Null for staff: someone with no session, always idle, with no name tag. */
+  session: Session | null;
+  selected: boolean;
+  labels: React.RefObject<HTMLDivElement | null>;
+}
+
+export default function Worker({ id, session, selected, labels }: WorkerProps) {
+  const h = hashId(id);
+  const state = session?.state ?? 'idle';
   const sipper = (h & 1) === 1;
   const phase = ((h >>> 1) % 1000) / 1000 * 6.28;
   const shirt = M.shirt[(h >>> 4) % M.shirt.length];
@@ -72,7 +82,7 @@ export default function Worker({ session, selected, labels }: { session: Session
   useFrame((st, dt) => {
     // Reduced motion: the clock stops, so the pose holds still and changes snap instead of easing.
     const still = reduced.matches;
-    aim(session.state, sipper, phase, still ? 0 : st.clock.elapsedTime, tgt);
+    aim(state, sipper, phase, still ? 0 : st.clock.elapsedTime, tgt);
     const k = still || !started.current ? 1 : Math.min(1, dt * 6); // ease toward the pose
     started.current = true;
     for (let i = 0; i < 9; i++) cur[i] += (tgt[i] - cur[i]) * k;
@@ -116,8 +126,8 @@ export default function Worker({ session, selected, labels }: { session: Session
         </group>
       </group>
 
-      {/* Name above the head; while waiting, the reason in a bubble above the name. */}
-      <Html position={[0, 1.85, 0]} portal={labels as React.RefObject<HTMLElement>} pointerEvents="none">
+      {/* Name above the head; while waiting, the reason in a bubble above the name. Staff have neither. */}
+      {session && <Html position={[0, 1.85, 0]} portal={labels as React.RefObject<HTMLElement>} pointerEvents="none">
         <div style={{ transform: `translate(-50%, -100%) scale(${labelScale})`, transformOrigin: '50% 100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, pointerEvents: 'none' }}>
           {session.state === 'waiting' && (
             <div style={{ background: '#fff', border: `2px solid ${STATE_COLOR.waiting}`, borderRadius: 8, padding: '5px 9px', font: '600 13px/1.2 system-ui, sans-serif', color: '#2b2622', whiteSpace: 'nowrap', boxShadow: '0 2px 6px rgba(0,0,0,.18)' }}>
@@ -129,7 +139,7 @@ export default function Worker({ session, selected, labels }: { session: Session
             {session.name}
           </div>
         </div>
-      </Html>
+      </Html>}
     </group>
   );
 }

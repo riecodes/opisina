@@ -8,7 +8,7 @@ const demoEvents = (): Plugin => ({
   configureServer(server) {
     server.middlewares.use('/events', (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
-      const send = () => res.write(`data: ${JSON.stringify({ demo: true, sessions: demoSessions() })}\n\n`);
+      const send = () => res.write(`data: ${JSON.stringify({ demo: true, staff: 8, sessions: demoSessions() })}\n\n`);
       send();
       const timer = setInterval(send, 1000);
       req.on('close', () => clearInterval(timer));

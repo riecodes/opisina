@@ -41,17 +41,18 @@ function text(res, status, msg) {
 /**
  * Resolves to the listening server. With no `port`, it tries 4310 and then any free port.
  * With an explicit `port`, it listens there or rejects.
- * @param {{ port?: number, demo?: boolean, home?: string, orchName?: string, dist?: string }} [opts]
+ * `staff` is how many free desks idle staff may take; the page draws them.
+ * @param {{ port?: number, demo?: boolean, staff?: number, home?: string, orchName?: string, dist?: string }} [opts]
  * @returns {Promise<http.Server>}
  */
-export function startServer({ port, demo = false, home, orchName, dist = path.join(HERE, '..', 'dist') } = {}) {
+export function startServer({ port, demo = false, staff = 8, home, orchName, dist = path.join(HERE, '..', 'dist') } = {}) {
   const root = path.resolve(dist);
   const clients = new Set();
   let timer = null;
   let last = '';
   let ticks = 0;
 
-  const payload = () => JSON.stringify({ demo, sessions: demo ? demoSessions(Date.now()) : readSessions({ home, orchName }) });
+  const payload = () => JSON.stringify({ demo, staff, sessions: demo ? demoSessions(Date.now()) : readSessions({ home, orchName }) });
   const sendAll = (chunk) => {
     for (const res of clients) res.write(chunk);
   };
